@@ -34,7 +34,7 @@ Work is tracked as GitHub Issues. Each issue gets its own branch and PR.
 | DSP | `npm run build:dsp` | `npm run test:dsp` |
 | UI | `npm run build:ui` | `npm run test:ui:unit` / `test:ui:component` / `test:ui:e2e` |
 | Plugin | `npm run configure:plugin && npm run build:plugin` | `ctest --test-dir build -C Release --output-on-failure` |
-| Contracts | `node scripts/gen-memory-layout.js` / `gen-showcase-layout.js` | `--check` flag for CI staleness |
+| Contracts | `npm run gen:memory-layout` | `npm run gen:memory-layout:check` (CI staleness) |
 | Full | `npm run release:vst` | — |
 | Dev | `npm run dev` | — |
 
@@ -44,7 +44,7 @@ Work is tracked as GitHub Issues. Each issue gets its own branch and PR.
 
 - `packages/*` = shared implementation, `products/*` = product wiring only
 - `plugin/` is product-agnostic — no product branching in C++
-- Product registration is automatic via `import.meta.glob` in `main.tsx` — do not add manual imports
+- Product UI is chosen at build time by `VITE_PRODUCT`. Registration is manual until #27 lands: after `npm run scaffold:product -- --name <name>`, add the `App` import and branch in `packages/ui-core/src/main.tsx` and the name in `packages/ui-core/vite.config.ts` (unknown names silently build `template`)
 - Keep `App.tsx` thin (composition only). Product-specific UI goes in `products/<name>/ui-entry/components/`
 - Shared styles in `packages/ui-core`, theme overrides in `products/*/ui-entry`
 - Do not duplicate core logic into `products/*`; extract shared behavior back to `packages/*`
@@ -54,7 +54,6 @@ Work is tracked as GitHub Issues. Each issue gets its own branch and PR.
 Constants shared across MoonBit, C++, TypeScript, and JS are defined once in `contracts/*.json` and code-generated. Never hand-edit files marked `// AUTO-GENERATED`.
 
 - `contracts/memory-layout.json` → WASM linear memory offsets (DSP, plugin, worklet)
-- `contracts/showcase-graph-layout.json` → showcase parameter bank layout (offsets, strides, counts)
 - After changing a contract JSON, regenerate and commit the generated files
 
 ### DSP Rules
